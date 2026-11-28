@@ -158,7 +158,7 @@ export default function RegisterScreen() {
     if (router.canGoBack()) {
       router.back();
     } else {
-      router.replace('/(auth)/login');
+      router.replace('/login');
     }
   };
 
@@ -281,7 +281,7 @@ export default function RegisterScreen() {
             <Text style={styles.footerQuestion}>Already registered? </Text>
             <TouchableOpacity
               activeOpacity={0.7}
-              onPress={() => router.push('/(auth)/login')}
+              onPress={() => router.push('/login')}
             >
               <Text style={styles.footerAction}>Sign In</Text>
             </TouchableOpacity>

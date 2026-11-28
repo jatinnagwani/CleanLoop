@@ -2,10 +2,12 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TouchableOpacity,
   View,
   useWindowDimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 import {
   Leaf,
   Recycle,
@@ -46,6 +48,7 @@ const HIGHLIGHTS = [
 ];
 
 export default function HomeScreen() {
+  const router = useRouter();
   const { width } = useWindowDimensions();
   const isCompact = width < 360;
 
@@ -158,9 +161,24 @@ export default function HomeScreen() {
               iconPosition="right"
               icon={<ArrowUpRight size={20} color={colors.textOnPrimary} strokeWidth={2.2} />}
               style={styles.primaryActionButton}
+              onPress={() => router.push('/register')}
             >
               Get Started
             </Button>
+
+            {/* Clearly Visible Login Action */}
+            <View style={styles.loginActionRow}>
+              <Text style={styles.loginPromptText}>Already have an account? </Text>
+              <TouchableOpacity
+                activeOpacity={0.7}
+                onPress={() => router.push('/login')}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                accessibilityRole="button"
+                accessibilityLabel="Log in to your account"
+              >
+                <Text style={styles.loginActionLink}>Log In</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
       </ScrollView>
@@ -464,5 +482,23 @@ const styles = StyleSheet.create({
   },
   primaryActionButton: {
     height: 52,
+  },
+  loginActionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: spacing.md,
+    paddingTop: spacing.xs,
+  },
+  loginPromptText: {
+    ...typography.size.sm,
+    color: colors.charcoal,
+    opacity: 0.8,
+  },
+  loginActionLink: {
+    ...typography.size.sm,
+    fontWeight: typography.weight.bold,
+    color: colors.pineGreen,
+    textDecorationLine: 'underline',
   },
 });

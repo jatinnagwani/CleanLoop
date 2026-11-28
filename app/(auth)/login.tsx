@@ -205,7 +205,7 @@ export default function LoginScreen() {
             <Text style={styles.footerQuestion}>New to CleanLoop? </Text>
             <TouchableOpacity
               activeOpacity={0.7}
-              onPress={() => router.push('/(auth)/register')}
+              onPress={() => router.push('/register')}
             >
               <Text style={styles.footerAction}>Create an account</Text>
             </TouchableOpacity>
