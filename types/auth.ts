@@ -36,3 +36,14 @@ export interface AuthResult {
   user: User | null;
   session: Session | null;
 }
+
+/**
+ * Interface exposed by the global Authentication Context.
+ */
+export interface AuthContextValue extends AuthState {
+  signIn: (credentials: SignInCredentials) => Promise<AuthResult>;
+  signUp: (payload: SignUpPayload) => Promise<AuthResult>;
+  signOut: () => Promise<void>;
+  refreshProfile: () => Promise<void>;
+}
+
