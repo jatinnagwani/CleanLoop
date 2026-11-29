@@ -208,6 +208,8 @@ export default function HomeScreen() {
                     router.push('/guide');
                   } else if (item.title === 'Collection Schedules') {
                     router.push('/schedule');
+                  } else if (item.title === 'Drop-off & Composting') {
+                    router.push('/compost');
                   }
                 }}
               >
