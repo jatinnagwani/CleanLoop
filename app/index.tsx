@@ -84,12 +84,18 @@ export default function HomeScreen() {
           </View>
 
           {user ? (
-            <View style={styles.accountBadge}>
+            <TouchableOpacity
+              style={styles.accountBadge}
+              activeOpacity={0.7}
+              onPress={() => router.push('/profile')}
+              accessibilityRole="button"
+              accessibilityLabel="Open profile"
+            >
               <View style={styles.avatarCircle}>
                 <Text style={styles.avatarInitial}>{userInitial}</Text>
               </View>
               <Text style={styles.accountText}>Signed In</Text>
-            </View>
+            </TouchableOpacity>
           ) : (
             <View style={styles.statusPill}>
               <View style={styles.statusDot} />
@@ -166,40 +172,50 @@ export default function HomeScreen() {
         </View>
 
         {/* Action Panel / Bottom Call to Action */}
-        <View style={styles.ctaWrapper}>
-          <View style={styles.ctaContainer}>
-            <View style={styles.ctaTextContainer}>
-              <Text style={styles.ctaPromptTitle}>Ready to begin your loop?</Text>
-              <Text style={styles.ctaPromptSub}>Start organizing your home waste today.</Text>
-            </View>
+        {!user && (
+          <View style={styles.ctaWrapper}>
+            <View style={styles.ctaContainer}>
+              <View style={styles.ctaTextContainer}>
+                <Text style={styles.ctaPromptTitle}>Ready to begin your loop?</Text>
+                <Text style={styles.ctaPromptSub}>
+                  Start organizing your home waste today.
+                </Text>
+              </View>
 
-            <Button
-              variant="primary"
-              size="lg"
-              fullWidth
-              iconPosition="right"
-              icon={<ArrowUpRight size={20} color={colors.textOnPrimary} strokeWidth={2.2} />}
-              style={styles.primaryActionButton}
-              onPress={() => router.push('/register')}
-            >
-              Get Started
-            </Button>
-
-            {/* Clearly Visible Login Action */}
-            <View style={styles.loginActionRow}>
-              <Text style={styles.loginPromptText}>Already have an account? </Text>
-              <TouchableOpacity
-                activeOpacity={0.7}
-                onPress={() => router.push('/login')}
-                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                accessibilityRole="button"
-                accessibilityLabel="Log in to your account"
+              <Button
+                variant="primary"
+                size="lg"
+                fullWidth
+                iconPosition="right"
+                icon={
+                  <ArrowUpRight
+                    size={20}
+                    color={colors.textOnPrimary}
+                    strokeWidth={2.2}
+                  />
+                }
+                style={styles.primaryActionButton}
+                onPress={() => router.push('/register')}
               >
-                <Text style={styles.loginActionLink}>Log In</Text>
-              </TouchableOpacity>
+                Get Started
+              </Button>
+
+              <View style={styles.loginActionRow}>
+                <Text style={styles.loginPromptText}>
+                  Already have an account?{' '}
+                </Text>
+                <TouchableOpacity
+                  activeOpacity={0.7}
+                  onPress={() => router.push('/login')}
+                  accessibilityRole="button"
+                  accessibilityLabel="Log in to your account"
+                >
+                  <Text style={styles.loginActionLink}>Log In</Text>
+                </TouchableOpacity>
+              </View>
             </View>
           </View>
-        </View>
+        )}
       </ScrollView>
     </SafeAreaView>
   );
