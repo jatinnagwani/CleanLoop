@@ -154,19 +154,29 @@ export default function HomeScreen() {
           {HIGHLIGHTS.map((item, index) => {
             const Icon = item.icon;
             return (
-              <Card key={index} variant="elevated" style={styles.featureCard}>
-                <View style={styles.cardHeader}>
-                  <View style={[styles.iconWrapper, { backgroundColor: item.accent + '22' }]}>
-                    <Icon size={20} color={colors.pineGreen} strokeWidth={2.2} />
+              <TouchableOpacity
+                key={index}
+                activeOpacity={0.85}
+                onPress={() => {
+                  if (item.title === 'Waste Segregation Guide') {
+                    router.push('/guide');
+                  }
+                }}
+              >
+                <Card variant="elevated" style={styles.featureCard}>
+                  <View style={styles.cardHeader}>
+                    <View style={[styles.iconWrapper, { backgroundColor: item.accent + '22' }]}>
+                      <Icon size={20} color={colors.pineGreen} strokeWidth={2.2} />
+                    </View>
+                    <View style={styles.cardTagPill}>
+                      <Text style={styles.cardTagText}>{item.tag}</Text>
+                    </View>
                   </View>
-                  <View style={styles.cardTagPill}>
-                    <Text style={styles.cardTagText}>{item.tag}</Text>
-                  </View>
-                </View>
 
-                <Text style={styles.cardTitle}>{item.title}</Text>
-                <Text style={styles.cardDesc}>{item.desc}</Text>
-              </Card>
+                  <Text style={styles.cardTitle}>{item.title}</Text>
+                  <Text style={styles.cardDesc}>{item.desc}</Text>
+                </Card>
+              </TouchableOpacity>
             );
           })}
         </View>
