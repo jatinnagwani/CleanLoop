@@ -1,6 +1,15 @@
 import type { Session, User } from '@supabase/supabase-js';
+import * as Linking from 'expo-linking';
 import { supabase } from './supabase';
 import type { SignInCredentials, SignUpPayload, AuthResult, Profile } from '@/types';
+
+/**
+ * Generates the deep link redirect URI targeting the auth/callback route.
+ * Uses the configured 'cleanloop' scheme from app.json.
+ */
+export function getAuthCallbackUrl(): string {
+  return Linking.createURL('auth/callback', { scheme: 'cleanloop' });
+}
 
 /**
  * Authenticates an existing user using email and password.
@@ -28,14 +37,21 @@ export async function signIn({ email, password }: SignInCredentials): Promise<Au
 /**
  * Registers a new resident account and passes the full name to raw_user_meta_data
  * so the database trigger `on_auth_user_created` can automatically create the profile.
+ * Generates and passes the email confirmation deep link redirect URI.
  *
- * @param payload Registration details (email, password, fullName).
+ * @param payload Registration details (email, password, fullName, optional emailRedirectTo).
  * @returns Object containing the created User and optional Session (if auto-confirmed).
  * @throws AuthError or Error if registration fails.
  */
-export async function signUp({ email, password, fullName }: SignUpPayload): Promise<AuthResult> {
+export async function signUp({
+  email,
+  password,
+  fullName,
+  emailRedirectTo,
+}: SignUpPayload): Promise<AuthResult> {
   const trimmedName = fullName.trim();
   const trimmedEmail = email.trim();
+  const redirectUrl = emailRedirectTo ?? getAuthCallbackUrl();
 
   const { data, error } = await supabase.auth.signUp({
     email: trimmedEmail,
@@ -44,8 +60,29 @@ export async function signUp({ email, password, fullName }: SignUpPayload): Prom
       data: {
         full_name: trimmedName,
       },
+      emailRedirectTo: redirectUrl,
     },
   });
+
+  if (error) {
+    throw error;
+  }
+
+  return {
+    user: data.user,
+    session: data.session,
+  };
+}
+
+/**
+ * Exchanges a PKCE authorization code for an authenticated session.
+ *
+ * @param code The authorization code received from the email confirmation deep link.
+ * @returns Object containing the authenticated User and Session.
+ * @throws AuthError or Error if the code is invalid, expired, or already used.
+ */
+export async function exchangeCodeForSession(code: string): Promise<AuthResult> {
+  const { data, error } = await supabase.auth.exchangeCodeForSession(code);
 
   if (error) {
     throw error;

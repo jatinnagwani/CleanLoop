@@ -16,6 +16,7 @@ export interface SignUpPayload {
   email: string;
   password: string;
   fullName: string;
+  emailRedirectTo?: string;
 }
 
 /**

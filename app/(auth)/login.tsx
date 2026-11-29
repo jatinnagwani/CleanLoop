@@ -12,6 +12,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import {
+  AlertCircle,
   ArrowLeft,
   ArrowRight,
   Lock,
@@ -25,20 +26,24 @@ import { colors, radii, spacing, typography, shadows } from '@/constants/theme';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
+import { useAuth } from '@/hooks';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function LoginScreen() {
   const router = useRouter();
+  const { signIn, isLoading: authLoading } = useAuth();
   const { width } = useWindowDimensions();
   const isCompact = width < 360;
 
   // Form states
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Validation error states
+  // Validation and API error states
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
+  const [apiError, setApiError] = useState<string | null>(null);
   const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
 
   const validate = (): boolean => {
@@ -63,6 +68,7 @@ export default function LoginScreen() {
 
   const handleEmailChange = (val: string) => {
     setEmail(val);
+    if (apiError) setApiError(null);
     if (hasAttemptedSubmit) {
       const trimmed = val.trim();
       if (!trimmed) {
@@ -77,6 +83,7 @@ export default function LoginScreen() {
 
   const handlePasswordChange = (val: string) => {
     setPassword(val);
+    if (apiError) setApiError(null);
     if (hasAttemptedSubmit) {
       if (!val) {
         setErrors((prev) => ({ ...prev, password: 'Password is required.' }));
@@ -88,14 +95,31 @@ export default function LoginScreen() {
     }
   };
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
     setHasAttemptedSubmit(true);
+    setApiError(null);
+
     const isValid = validate();
     if (!isValid) {
       return;
     }
 
-    // UI-only task: Supabase authentication logic will be wired in the next milestone.
+    setIsSubmitting(true);
+    try {
+      await signIn({
+        email: email.trim(),
+        password,
+      });
+      // Auth listener and root provider handle authenticated session updates
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : 'Unable to sign in. Please verify your credentials and try again.';
+      setApiError(message);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleGoBack = () => {
@@ -164,6 +188,13 @@ export default function LoginScreen() {
           {/* Form Card */}
           <View style={styles.formOuter}>
             <Card variant="elevated" style={styles.formCard}>
+              {apiError ? (
+                <View style={styles.apiErrorBanner}>
+                  <AlertCircle size={16} color="#BA1A1A" strokeWidth={2.2} />
+                  <Text style={styles.apiErrorText}>{apiError}</Text>
+                </View>
+              ) : null}
+
               <Input
                 label="Email Address"
                 placeholder="name@example.com"
@@ -193,6 +224,7 @@ export default function LoginScreen() {
                 iconPosition="right"
                 icon={<ArrowRight size={20} color={colors.textOnPrimary} strokeWidth={2.2} />}
                 onPress={handleLogin}
+                loading={isSubmitting || authLoading}
                 style={styles.submitButton}
               >
                 Sign In
@@ -362,6 +394,25 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.borderSubtle,
     ...shadows.md,
+  },
+  apiErrorBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFEDEA',
+    borderRadius: radii.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm + 2,
+    marginBottom: spacing.md,
+    borderWidth: 1,
+    borderColor: '#FFDAD6',
+    gap: spacing.xs + 2,
+  },
+  apiErrorText: {
+    ...typography.size.sm,
+    color: '#BA1A1A',
+    flex: 1,
+    lineHeight: 18,
+    fontWeight: typography.weight.medium,
   },
   submitButton: {
     marginTop: spacing.sm,
