@@ -206,6 +206,8 @@ export default function HomeScreen() {
                 onPress={() => {
                   if (item.title === 'Waste Segregation Guide') {
                     router.push('/guide');
+                  } else if (item.title === 'Collection Schedules') {
+                    router.push('/schedule');
                   }
                 }}
               >
