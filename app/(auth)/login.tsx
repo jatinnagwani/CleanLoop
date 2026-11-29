@@ -1,3 +1,14 @@
+import { useRouter } from 'expo-router';
+import {
+  AlertCircle,
+  ArrowLeft,
+  ArrowRight,
+  Lock,
+  Mail,
+  Recycle,
+  ShieldCheck,
+  Sparkles,
+} from 'lucide-react-native';
 import { useState } from 'react';
 import {
   KeyboardAvoidingView,
@@ -10,22 +21,11 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
-import {
-  AlertCircle,
-  ArrowLeft,
-  ArrowRight,
-  Lock,
-  Mail,
-  Recycle,
-  ShieldCheck,
-  Sparkles,
-} from 'lucide-react-native';
 
-import { colors, radii, spacing, typography, shadows } from '@/constants/theme';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
+import { colors, radii, shadows, spacing, typography } from '@/constants/theme';
 import { useAuth } from '@/hooks';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -110,6 +110,7 @@ export default function LoginScreen() {
         email: email.trim(),
         password,
       });
+      router.replace('/');
       // Auth listener and root provider handle authenticated session updates
     } catch (err: unknown) {
       const message =
