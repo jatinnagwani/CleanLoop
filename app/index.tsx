@@ -1,3 +1,14 @@
+import { useRouter } from 'expo-router';
+import {
+  ArrowUpRight,
+  CalendarCheck,
+  CheckCircle2,
+  Leaf,
+  MapPin,
+  Recycle,
+  Sparkles,
+  Trash2,
+} from 'lucide-react-native';
 import {
   ScrollView,
   StyleSheet,
@@ -7,21 +18,11 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
-import {
-  Leaf,
-  Recycle,
-  Sparkles,
-  Trash2,
-  ArrowUpRight,
-  CalendarCheck,
-  MapPin,
-  CheckCircle2,
-} from 'lucide-react-native';
 
-import { colors, spacing, radii, typography, shadows } from '@/constants/theme';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { colors, radii, shadows, spacing, typography } from '@/constants/theme';
+import { useAuth } from '@/hooks';
 
 const HIGHLIGHTS = [
   {
@@ -49,7 +50,16 @@ const HIGHLIGHTS = [
 
 export default function HomeScreen() {
   const router = useRouter();
+  const { user, profile } = useAuth();
   const { width } = useWindowDimensions();
+
+  const displayName =
+    profile?.full_name ||
+    user?.user_metadata?.full_name ||
+    user?.email ||
+    'User';
+
+  const userInitial = displayName.trim().charAt(0).toUpperCase();
   const isCompact = width < 360;
 
   return (
@@ -73,10 +83,19 @@ export default function HomeScreen() {
             </View>
           </View>
 
-          <View style={styles.statusPill}>
-            <View style={styles.statusDot} />
-            <Text style={styles.statusText} numberOfLines={1}>Active Cycle</Text>
-          </View>
+          {user ? (
+            <View style={styles.accountBadge}>
+              <View style={styles.avatarCircle}>
+                <Text style={styles.avatarInitial}>{userInitial}</Text>
+              </View>
+              <Text style={styles.accountText}>Signed In</Text>
+            </View>
+          ) : (
+            <View style={styles.statusPill}>
+              <View style={styles.statusDot} />
+              <Text style={styles.statusText} numberOfLines={1}>Active Cycle</Text>
+            </View>
+          )}
         </View>
 
         {/* Hero Arch Showcase Card */}
@@ -268,6 +287,37 @@ const styles = StyleSheet.create({
   statusText: {
     fontSize: 11,
     lineHeight: 14,
+    fontWeight: typography.weight.semibold,
+    color: colors.deepForest,
+  },
+  accountBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.surface,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    borderRadius: radii.full,
+    borderWidth: 1,
+    borderColor: colors.borderSubtle,
+    gap: spacing.xs,
+    flexShrink: 0,
+    ...shadows.sm,
+  },
+  avatarCircle: {
+    width: 30,
+    height: 30,
+    borderRadius: radii.full,
+    backgroundColor: colors.deepForest,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarInitial: {
+    color: colors.lime,
+    fontSize: 14,
+    fontWeight: typography.weight.bold,
+  },
+  accountText: {
+    fontSize: 11,
     fontWeight: typography.weight.semibold,
     color: colors.deepForest,
   },
