@@ -9,6 +9,7 @@ import {
   Sparkles,
   Trash2,
 } from 'lucide-react-native';
+import { useState } from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -24,6 +25,14 @@ import { Card } from '@/components/ui/Card';
 import { colors, radii, shadows, spacing, typography } from '@/constants/theme';
 import { useAuth } from '@/hooks';
 
+const ECO_TIPS = [
+  'Rinse and dry recyclable containers before putting them in the recycling bin.',
+  'Keep batteries and electronic waste separate from regular household waste.',
+  'Use reusable cloth bags instead of single-use plastic bags.',
+  'Keep wet waste in a separate covered bin to reduce odour and pests.',
+  'Compost suitable fruit and vegetable peels instead of throwing them away.',
+];
+
 const HIGHLIGHTS = [
   {
     icon: Trash2,
@@ -32,6 +41,8 @@ const HIGHLIGHTS = [
     desc: 'Clear rules and practical guides to separate wet, dry, recyclable, and domestic hazardous waste correctly.',
     accent: colors.lime,
   },
+
+
   {
     icon: CalendarCheck,
     tag: 'Routines',
@@ -52,6 +63,7 @@ export default function HomeScreen() {
   const router = useRouter();
   const { user, profile } = useAuth();
   const { width } = useWindowDimensions();
+  const [tipIndex, setTipIndex] = useState(0);
 
   const displayName =
     profile?.full_name ||
@@ -142,6 +154,40 @@ export default function HomeScreen() {
             </View>
           </View>
         </View>
+
+        {/* Daily Eco Tip */}
+        <View style={styles.ecoTipWrapper}>
+          <Card variant="elevated" style={styles.ecoTipCard}>
+            <View style={styles.ecoTipHeader}>
+              <View style={styles.ecoTipIcon}>
+                <Sparkles size={18} color={colors.lime} />
+              </View>
+
+              <Text style={styles.ecoTipLabel}>DAILY ECO TIP</Text>
+
+              <Text style={styles.ecoTipCount}>
+                {tipIndex + 1}/{ECO_TIPS.length}
+              </Text>
+            </View>
+
+            <Text style={styles.ecoTipText}>
+              {ECO_TIPS[tipIndex]}
+            </Text>
+
+            <TouchableOpacity
+              activeOpacity={0.7}
+              style={styles.nextTipButton}
+              onPress={() =>
+                setTipIndex((current) => (current + 1) % ECO_TIPS.length)
+              }
+            >
+              <Text style={styles.nextTipText}>Next tip</Text>
+              <ArrowUpRight size={16} color={colors.lime} />
+            </TouchableOpacity>
+          </Card>
+        </View>
+
+
 
         {/* Section Headline */}
         <View style={styles.sectionHeader}>
@@ -576,5 +622,59 @@ const styles = StyleSheet.create({
     fontWeight: typography.weight.bold,
     color: colors.pineGreen,
     textDecorationLine: 'underline',
+  },
+  /* Daily Eco Tip */
+  ecoTipWrapper: {
+    paddingHorizontal: spacing.lg,
+    marginBottom: spacing.xl,
+  },
+  ecoTipCard: {
+    backgroundColor: colors.deepForest,
+    borderRadius: radii.xl,
+    padding: spacing.lg,
+  },
+  ecoTipHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: spacing.md,
+    gap: spacing.sm,
+  },
+  ecoTipIcon: {
+    width: 34,
+    height: 34,
+    borderRadius: radii.md,
+    backgroundColor: colors.pineGreen,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  ecoTipLabel: {
+    flex: 1,
+    fontSize: 11,
+    fontWeight: typography.weight.bold,
+    color: colors.lime,
+    letterSpacing: 1,
+  },
+  ecoTipCount: {
+    fontSize: 12,
+    color: colors.sage,
+  },
+  ecoTipText: {
+    fontSize: 16,
+    lineHeight: 24,
+    fontWeight: typography.weight.medium,
+    color: '#FFFFFF',
+    marginBottom: spacing.md,
+  },
+  nextTipButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: spacing.xs,
+    paddingVertical: spacing.xs,
+  },
+  nextTipText: {
+    fontSize: 13,
+    fontWeight: typography.weight.bold,
+    color: colors.lime,
   },
 });
